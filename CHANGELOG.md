@@ -1,3 +1,9 @@
+# 0.4.33
+
+- **World map button:** drag it anywhere along the border of the map (it stays there), right-click it to put it back.
+- **Options:** show or hide the world map button, and choose its size (Small, Medium, Large). `/usf mapbutton` also toggles it.
+- The map menu now opens towards the inside of the map, wherever the button is.
+
 # 0.4.32
 
 - **Data update: 23,877 real deaths** (6,043 new since 0.4.31). 99% correct in cross-validation.

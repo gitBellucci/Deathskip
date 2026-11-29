@@ -1862,6 +1862,9 @@ SlashCmdList.UNSTUCKSKIPSFOREVER = function(msg)
     elseif msg == "minimap" then
         db.hideMinimap = (not db.hideMinimap) or nil
         if ns.UpdateMinimapButton then ns.UpdateMinimapButton() end
+    elseif msg == "mapbutton" then
+        db.hideMapBtn = (not db.hideMapBtn) or nil
+        if ns.ApplyMapButton then ns.ApplyMapButton() end
     else
         Print(T("/usf (options) · /usf notifier · /usf partage · /usf data · /usf morts · /usf dots",
                 "/usf (options) · /usf notifier · /usf share · /usf data · /usf deaths · /usf dots"))
@@ -2021,6 +2024,11 @@ Check(y, T("Partager mes morts (anonyme)", "Share my deaths (anonymous)"), T("se
       function() return DB().share ~= false end, function(v) SetShare(v) end); y = y - 28
 Check(y, T("Afficher les morts enregistrées", "Show recorded deaths"), T("points bleus : morts partagées par les joueurs", "blue dots: deaths shared by players"),
       function() return DB().showDeaths and true or false end, function(v) DB().showDeaths = v end); y = y - 28
+Check(y, T("Bouton sur la carte du monde", "Button on the world map"), T("glisser : le long du bord ; clic droit : remettre à sa place", "drag: along the map border; right-click: reset"),
+      function() return not DB().hideMapBtn end,
+      function(v) DB().hideMapBtn = (not v) or nil; if ns.ApplyMapButton then ns.ApplyMapButton() end end); y = y - 30
+Choice(y, T("Taille du bouton :", "Button size:"), {{"small", T("Petit", "Small")}, {"normal", T("Moyen", "Medium")}, {"large", T("Grand", "Large")}},
+       "mapBtnSize", "normal", nil, function(v) DB().mapBtnSize = v; if ns.ApplyMapButton then ns.ApplyMapButton() end end); y = y - 28
 
 panel:SetScript("OnShow", function()
     for _, cb in ipairs(checks) do cb:SetChecked(cb.get()) end
@@ -2108,11 +2116,13 @@ minBtn:SetPushedTexture("Interface\\Buttons\\UI-MinusButton-Down")
 minBtn:SetHighlightTexture("Interface\\Buttons\\UI-PlusButton-Hilight", "ADD")
 
 local function ApplyMapBtnMin()
-    menuBtn:Show()
+    menuBtn:SetShown(not DB().hideMapBtn)
     miniBtn:Hide()
     minBtn:Hide()
 end
 local function PlaceMenuButton()
+    ApplyMapBtnMin()
+    if ns.PlaceMapButton and ns.PlaceMapButton() then return end
     menuBtn:ClearAllPoints()
     miniBtn:ClearAllPoints()
     -- dans la barre de navigation du haut de la carte, a droite du fil d'Ariane
@@ -2127,7 +2137,9 @@ local function PlaceMenuButton()
     ApplyMapBtnMin()
 end
 PlaceMenuButton()
-WorldMapFrame:HookScript("OnShow", PlaceMenuButton)
+WorldMapFrame:HookScript("OnShow", function()
+    if ns.ApplyMapButton then ns.ApplyMapButton() else PlaceMenuButton() end
+end)
 minBtn:SetScript("OnClick", function()
     DB().mapBtnMin = true
     if ns.mapMenu then ns.mapMenu:Hide() end
@@ -2398,8 +2410,122 @@ mapMenuRefresh = function()
     end
 end
 menu:SetScript("OnShow", mapMenuRefresh)
-menuBtn:SetScript("OnClick", function() menu:SetShown(not menu:IsShown()) end)
 WorldMapFrame:HookScript("OnHide", function() menu:Hide() end)
+
+-- Bouton de la carte : glisser pour le poser n'importe ou sur le bord de la carte (DB().mapBtnPos = {cote, 0-1}),
+-- clic droit pour le remettre a sa place, taille et affichage dans les options.
+do
+    local SIZES = {small = 22, normal = 30, large = 38}
+    local function Canvas() return WorldMapFrame.ScrollContainer or WorldMapFrame end
+
+    -- le menu s'ouvre vers l'interieur de la carte, quel que soit le bord
+    local function AnchorMenu(side, t)
+        menu:ClearAllPoints()
+        local first = t < 0.5
+        if side == "BOTTOM" then
+            menu:SetPoint(first and "BOTTOMLEFT" or "BOTTOMRIGHT", menuBtn, first and "TOPLEFT" or "TOPRIGHT", 0, 2)
+        elseif side == "LEFT" then
+            menu:SetPoint(first and "TOPLEFT" or "BOTTOMLEFT", menuBtn, first and "TOPRIGHT" or "BOTTOMRIGHT", 2, 0)
+        elseif side == "RIGHT" then
+            menu:SetPoint(first and "TOPRIGHT" or "BOTTOMRIGHT", menuBtn, first and "TOPLEFT" or "BOTTOMLEFT", -2, 0)
+        else
+            menu:SetPoint(first and "TOPLEFT" or "TOPRIGHT", menuBtn, first and "BOTTOMLEFT" or "BOTTOMRIGHT", 0, -2)
+        end
+    end
+
+    local function SetAt(side, t)
+        local c = Canvas()
+        local w, h = c:GetWidth(), c:GetHeight()
+        if not w or w <= 0 or not h or h <= 0 then return false end
+        local half = menuBtn:GetWidth() / 2 + 2
+        menuBtn:ClearAllPoints()
+        if side == "TOP" or side == "BOTTOM" then
+            local x = math.max(half, math.min(w - half, t * w))
+            menuBtn:SetPoint("CENTER", c, side == "TOP" and "TOPLEFT" or "BOTTOMLEFT", x, side == "TOP" and -half or half)
+        else
+            local yy = math.max(half, math.min(h - half, t * h))
+            menuBtn:SetPoint("CENTER", c, side == "LEFT" and "TOPLEFT" or "TOPRIGHT", side == "LEFT" and half or -half, -yy)
+        end
+        AnchorMenu(side, t)
+        return true
+    end
+
+    -- bord le plus proche du curseur et position le long de ce bord (0 = gauche / haut)
+    local function NearestEdge()
+        local c = Canvas()
+        local l, b, w, h = c:GetLeft(), c:GetBottom(), c:GetWidth(), c:GetHeight()
+        if not l or not w or w <= 0 or h <= 0 then return end
+        local scale = c:GetEffectiveScale()
+        local cx, cy = GetCursorPosition()
+        local fx = math.max(0, math.min(1, (cx / scale - l) / w))
+        local fy = math.max(0, math.min(1, 1 - (cy / scale - b) / h))
+        local d = {TOP = fy * h, BOTTOM = (1 - fy) * h, LEFT = fx * w, RIGHT = (1 - fx) * w}
+        local side = "TOP"
+        for s, v in pairs(d) do if v < d[side] then side = s end end
+        return side, (side == "TOP" or side == "BOTTOM") and fx or fy
+    end
+
+    function ns.PlaceMapButton()
+        local pos = DB().mapBtnPos
+        if not pos or not pos[1] then
+            AnchorMenu("TOP", 1)
+            return false
+        end
+        return SetAt(pos[1], pos[2] or 0.5)
+    end
+
+    function ns.ApplyMapButton()
+        local s = SIZES[DB().mapBtnSize or "normal"] or 30
+        menuBtn:SetSize(s, s)
+        PlaceMenuButton()
+    end
+
+    menuBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    menuBtn:RegisterForDrag("LeftButton")
+    menuBtn:SetScript("OnDragStart", function(self)
+        menu:Hide()
+        GameTooltip:Hide()
+        self.dragging = true
+        self:SetScript("OnUpdate", function()
+            local side, t = NearestEdge()
+            if side then SetAt(side, t) end
+        end)
+    end)
+    menuBtn:SetScript("OnDragStop", function(self)
+        self:SetScript("OnUpdate", nil)
+        self.dragging = nil
+        self.justDragged = true
+        local side, t = NearestEdge()
+        if side then
+            DB().mapBtnPos = {side, math.floor(t * 1000 + 0.5) / 1000}
+            SetAt(side, t)
+        end
+    end)
+    menuBtn:SetScript("OnClick", function(self, button)
+        if self.justDragged then
+            self.justDragged = nil
+            return
+        end
+        if button == "RightButton" then
+            DB().mapBtnPos = nil
+            menu:Hide()
+            PlaceMenuButton()
+            return
+        end
+        menu:SetShown(not menu:IsShown())
+    end)
+    menuBtn:SetScript("OnEnter", function(self)
+        if self.dragging then return end
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+        GameTooltip:SetText("Deathskip")
+        GameTooltip:AddLine(T("Clic : options de la carte", "Click: map options"), 1, 1, 1)
+        GameTooltip:AddLine(T("Glisser : déplacer le long du bord de la carte", "Drag: move along the map border"), 1, 1, 1)
+        GameTooltip:AddLine(T("Clic droit : remettre à sa place", "Right-click: reset position"), 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    Canvas():HookScript("OnSizeChanged", function() if DB().mapBtnPos then PlaceMenuButton() end end)
+    ns.ApplyMapButton()
+end
 
 ---------------------------------------------------------------------------
 -- Lecture seule, pour l'addon annexe Deathskip Collector (noms des cimetieres, morts deja dans nos donnees)
