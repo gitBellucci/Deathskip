@@ -1,3 +1,9 @@
+# 0.4.32
+
+- **Data update: 23,877 real deaths** (6,043 new since 0.4.31). 99% correct in cross-validation.
+- **Alliance fixes:** Silithus now Cenarion Hold (was Valor's Rest); Northdale (Eastern Plaguelands) now Light's Hope Chapel (was Blackwood Lake); Dun Algaz (Wetlands) now Crossroads (was Thelsamar); Twilight Vale (Darkshore) now Auberdine; Ruins of Eldarath (Azshara) now Talrendis Point.
+- **Horde fixes:** Darkshore now Auberdine (was Twilight Vale); Dun Morogh now Kharanos (was Crossroads); Tirisfal coast now Brill (was Faol's Rest); Nightsong Woods (Ashenvale) now Astranaar (was Kargathia); Northern Durotar now serves Southfury River and Drygulch Ravine (was Razor Hill); Blasted Lands now Stonard (was Dreadmaul Hold); Northdale (Eastern Plaguelands) now Light's Hope Chapel.
+
 # 0.4.31
 
 - **Data update: 17,834 real deaths** (1,278 new since 0.4.30). 99% correct in cross-validation.
