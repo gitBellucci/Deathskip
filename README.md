@@ -42,7 +42,7 @@ You see your own faction by default, and it follows you when you switch between 
 
 ### ![](https://i.imgur.com/Q4ZUBcb.png) ___**Options right on the map**___
 
-The _Deathskip_ icon tab in the world map's top bar opens a menu of clickable options. Everything else is in _Options > AddOns > Deathskip_ (or type `/usf`):
+The _Deathskip_ button on the world map opens a menu of clickable options (drag it anywhere along the map border, right-click to put it back). Everything else is in _Options > AddOns > Deathskip_ (or type `/ds`):
 
 *   **HORDE / ALLIANCE** buttons to pick the faction you see, and an **ON/OFF** button to hide everything at once
 *   **caves and tunnels** outlined in orange where the respawn differs from the surface (Timbermaw Hold)
@@ -71,11 +71,13 @@ When you die and release your spirit, the addon notes where you died and where y
 
 *   **Shared:** death and respawn positions, logout and login positions when your character was moved, continent, zone, subzone, faction, date.
 *   **Never shared:** character names, guild, or anything else about you.
-*   Off anytime in the options or with `/usf share`. Recorded deaths can be shown as blue dots for the factions you view (off by default).
+*   Off anytime in the options or with `/ds share`. Recorded deaths can be shown as blue dots for the factions you view (off by default).
 
 ### ![](https://i.imgur.com/9oAoZGo.png) ___**Commands**___
 
-`/usf` options | `/usf share` sharing on/off | `/usf data` deaths known | `/usf deaths` your last deaths (predicted vs actual) | `/usf unstucks` your recorded unstucks | `/usf notifier` on-screen box
+`/ds`, `/dskip` or `/deathskip`, whichever you prefer (the old `/usf` still works):
+
+`/ds` options | `/ds share` sharing on/off | `/ds data` deaths known | `/ds deaths` your last deaths (predicted vs actual) | `/ds unstucks` your recorded unstucks | `/ds notifier` on-screen box | `/ds minimap` minimap button | `/ds mapbutton` world map button
 
 ### ![](https://i.imgur.com/peM71ux.png) ___**Wrong prediction?**___
 

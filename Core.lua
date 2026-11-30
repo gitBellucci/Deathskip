@@ -34,7 +34,7 @@ local function DB()
     UnstuckSkipsForeverDB = UnstuckSkipsForeverDB or {}
     local db = UnstuckSkipsForeverDB
     db.cache = db.cache or {}
-    -- bulle masquee par defaut (/usf notifier pour la reafficher)
+    -- bulle masquee par defaut (/ds notifier pour la reafficher)
     -- reglages par defaut choisis par Bellucci (seulement si le joueur ne les a jamais changes)
     if db.markStyle == nil then db.markStyle = "healer" end   -- icone d'esprit guerisseur
     if db.markSize == nil then db.markSize = 11 end           -- petite
@@ -1284,15 +1284,15 @@ do
     end
 end
 ns.DeathIcon = function(size) return fmt(DEATH_ICON, size, size) end
--- croix pour fermer l'encadre (on le remet par le menu de la carte, les options ou /usf notifier)
+-- croix pour fermer l'encadre (on le remet par le menu de la carte, les options ou /ds notifier)
 local hudClose = CreateFrame("Button", nil, notifier, "UIPanelCloseButton")
 hudClose:SetSize(20, 20)
 hudClose:SetPoint("TOPRIGHT", notifier, "TOPRIGHT", 1, 1)
 hudClose:SetScript("OnClick", function()
     DB().showNotifier = false
     notifier:Hide()
-    print(fmt("|cff3be07aDeathskip|r: %s", T("encadré masqué. Pour le remettre : menu Deathskip de la carte, ou /usf notifier.",
-                                             "box hidden. To show it again: Deathskip menu on the world map, or /usf notifier.")))
+    print(fmt("|cff3be07aDeathskip|r: %s", T("encadré masqué. Pour le remettre : menu Deathskip de la carte, ou /ds notifier.",
+                                             "box hidden. To show it again: Deathskip menu on the world map, or /ds notifier.")))
     if mapMenuRefresh then mapMenuRefresh() end
 end)
 hudClose:SetScript("OnEnter", function(self)
@@ -1769,7 +1769,10 @@ local function Export()
     nextJob()
 end
 
-SLASH_UNSTUCKSKIPSFOREVER1 = "/usf"
+SLASH_UNSTUCKSKIPSFOREVER1 = "/ds"
+SLASH_UNSTUCKSKIPSFOREVER2 = "/dskip"
+SLASH_UNSTUCKSKIPSFOREVER3 = "/deathskip"
+SLASH_UNSTUCKSKIPSFOREVER4 = "/usf"   -- ancien nom (UnstuckSkips Forever), garde pour les habitues
 SlashCmdList.UNSTUCKSKIPSFOREVER = function(msg)
     msg = strlower(strtrim(msg or ""))
     local db = DB()
@@ -1866,13 +1869,13 @@ SlashCmdList.UNSTUCKSKIPSFOREVER = function(msg)
         db.hideMapBtn = (not db.hideMapBtn) or nil
         if ns.ApplyMapButton then ns.ApplyMapButton() end
     else
-        Print(T("/usf (options) · /usf notifier · /usf partage · /usf data · /usf morts · /usf dots",
-                "/usf (options) · /usf notifier · /usf share · /usf data · /usf deaths · /usf dots"))
+        Print(T("/ds (options) · /ds notifier · /ds partage · /ds data · /ds morts · /ds deblocages · /ds dots  (aussi /dskip ou /deathskip)",
+                "/ds (options) · /ds notifier · /ds share · /ds data · /ds deaths · /ds unstucks · /ds dots  (also /dskip or /deathskip)"))
     end
 end
 
 ---------------------------------------------------------------------------
--- Panneau d'options : Options > AddOns > Deathskip (ou /usf)
+-- Panneau d'options : Options > AddOns > Deathskip (ou /ds)
 ---------------------------------------------------------------------------
 local function SetShare(on)
     local db = DB()

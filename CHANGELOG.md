@@ -1,3 +1,7 @@
+# 0.4.34
+
+- **New commands:** `/ds`, `/dskip` or `/deathskip`, whichever you prefer. The old `/usf` still works.
+
 # 0.4.33
 
 - **World map button:** drag it anywhere along the border of the map (it stays there), right-click it to put it back.

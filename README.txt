@@ -13,7 +13,7 @@ USE
 - DeathSkips (white lines): die inside an area, you respawn at that area's graveyard (X).
 - Blue dots: real deaths collected from players (yours included).
 - UnstuckSkips (red): unchanged from the original addon (Classic data, not verified on Forever).
-- Nothing to type. Optional commands: /usf
+- Nothing to type. Optional commands: /ds (or /dskip, /deathskip)
 
 THE RULE (why it differs from Classic UnstuckSkips)
 You don't go to the nearest graveyard. Like every WoW server, Forever uses a table that
@@ -36,13 +36,13 @@ better lines for each update (your map itself only changes when the addon is upd
   logout skips), the logout position and the login position. Nothing else.
 - NOT shared or stored: character names, guild, anything else.
 - Max 1 small message per second, never in combat or instances. The channel is hidden.
-- Turn it off: /usf share
+- Turn it off: /ds share
 
-Options: Options > AddOns > Deathskip, or type /usf.
-Commands: /usf share (on/off) · /usf dots (show recorded deaths) · /usf data (deaths known) · /usf deaths (your last deaths)
-          /usf notifier (small "where would I respawn" box)
-          /usf collector (for data collectors: ask online players for everything at login)
-          /usf watch (show each received death live in chat)
+Options: Options > AddOns > Deathskip, or type /ds.
+Commands: /ds share (on/off) · /ds dots (show recorded deaths) · /ds data (deaths known) · /ds deaths (your last deaths)
+          /ds notifier (small "where would I respawn" box)
+          /ds collector (for data collectors: ask online players for everything at login)
+          /ds watch (show each received death live in chat)
 
 Credits: UnstuckSkips by SeargentFish / cloudbells, original LogoutSkips by yazpad,
 skip research by Zarant, Tactics, TommySalami; map lines by Semlar. MIT License.
